@@ -18,6 +18,7 @@ import { ExecutionTargetSelector } from "./ExecutionTargetSelector";
 import { StandaloneProgramInstall } from "./StandaloneProgramInstall";
 import { LearningSamplePicker } from "./LearningSamplePicker";
 import { VariableCreatePopover, type VariableCreateAnchor } from "./VariableCreatePopover";
+import { createUiapNumberVariable } from "../utils/variableToolbox";
 
 export function BlocklyStudio() {
   const client = useQueryClient();
@@ -191,12 +192,7 @@ export function BlocklyStudio() {
         onCreate={(rawName) => {
           const workspace = workspaceRef.current;
           if (!workspace) return "ブロック画面を準備中です。";
-          const name = rawName.trim();
-          if (!name) return "名前を入力してください。";
-          if (Blockly.Variables.nameUsedWithAnyType(name, workspace)) return "同じ名前の変数があります。";
-          workspace.getVariableMap().createVariable(name, "Number");
-          workspace.getToolbox()?.refreshSelection();
-          return null;
+          return createUiapNumberVariable(workspace, rawName);
         }}
       />}
     </section>

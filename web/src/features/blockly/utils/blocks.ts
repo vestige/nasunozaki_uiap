@@ -4,6 +4,16 @@ import { registerColorBarField } from "./colorField";
 
 let registered = false;
 
+function deleteVariableFromBlock(block: Blockly.BlockSvg) {
+  const fieldVariable = (block.getField("VAR") as Blockly.FieldVariable | null)?.getVariable();
+  if (!fieldVariable) return;
+  const flyoutTarget = (block.workspace as Blockly.WorkspaceSvg).targetWorkspace;
+  const workspace = block.isInFlyout && flyoutTarget ? flyoutTarget : fieldVariable.getWorkspace();
+  const variable = workspace.getVariableMap().getVariableById(fieldVariable.getId());
+  if (!variable) return;
+  Blockly.Variables.deleteVariable(workspace, variable, block.isInFlyout ? undefined : block);
+}
+
 export function registerUiapBlocks() {
   if (registered) return;
   Blockly.setLocale(Ja as unknown as Record<string, string>);
@@ -24,13 +34,13 @@ export function registerUiapBlocks() {
       });
     }
     this.customContextMenu = (options) => {
-      if (this.isInFlyout) return;
+      if (this.type !== "uiap_variable_get") return;
       const variable = (this.getField("VAR") as Blockly.FieldVariable | null)?.getVariable();
       if (!variable) return;
       options.unshift({
         text: `変数「${variable.getName()}」を削除`,
         enabled: true,
-        callback: () => Blockly.Variables.deleteVariable(this.workspace, variable, this),
+        callback: () => deleteVariableFromBlock(this),
       });
     };
   });
