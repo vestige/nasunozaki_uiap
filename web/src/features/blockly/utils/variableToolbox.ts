@@ -3,13 +3,27 @@ import type { VariableCreateAnchor } from "../components/VariableCreatePopover";
 
 export const UIAP_VARIABLE_CATEGORY = "UIAP_VARIABLES";
 export const CREATE_UIAP_VARIABLE = "CREATE_UIAP_VARIABLE";
+export const MAX_UIAP_VARIABLES = 10;
+
+export function createUiapNumberVariable(workspace: Blockly.WorkspaceSvg, rawName: string) {
+  const name = rawName.trim();
+  if (!name) return "名前を入力してください。";
+  if (Blockly.Variables.nameUsedWithAnyType(name, workspace)) return "同じ名前の変数があります。";
+  if (workspace.getVariableMap().getAllVariables().length >= MAX_UIAP_VARIABLES) {
+    return `変数は${MAX_UIAP_VARIABLES}個まで作れます。`;
+  }
+  workspace.getVariableMap().createVariable(name, "Number");
+  workspace.refreshToolboxSelection();
+  return null;
+}
 
 export function createUiapVariableFlyout(
   workspace: Blockly.WorkspaceSvg,
 ): Blockly.utils.toolbox.FlyoutItemInfo[] {
+  const variableCount = workspace.getVariableMap().getAllVariables().length;
   const createButton: Blockly.utils.toolbox.ButtonInfo = {
     kind: "button",
-    text: "数値の変数を作る",
+    text: `数値の変数を作る（${variableCount}/${MAX_UIAP_VARIABLES}）`,
     callbackkey: CREATE_UIAP_VARIABLE,
   };
   const variables = workspace
