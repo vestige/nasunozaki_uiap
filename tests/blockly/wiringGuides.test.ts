@@ -1,11 +1,23 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { TactSwitchWiringGuide } from "../../web/src/features/blockly/components/TactSwitchWiringGuide";
+import { TactSwitchWiringGuide, WiringDiagram } from "../../web/src/features/blockly/components/TactSwitchWiringGuide";
 import { NeoPixelWiringGuide } from "../../web/src/features/blockly/components/NeoPixelWiringGuide";
 import { PiezoSetupGuide } from "../../web/src/features/blockly/components/PiezoSetupGuide";
 
 describe("wiring guides", () => {
+  it("places four legs before wiring the adjacent holes to pins 3 and 8", () => {
+    const frames = [0, 1, 2, 3, 4].map(step => renderToStaticMarkup(createElement(WiringDiagram, { step })));
+    expect(frames[0]).not.toContain("押す");
+    for (const x of [220, 328]) {
+      for (const y of [247, 319]) {
+        expect(frames[1]).toContain(`cx="${x}" cy="${y}" r="7"`);
+      }
+    }
+    expect(frames.map(html => html.match(/<path /g)?.length ?? 0)).toEqual([0, 0, 1, 2, 2]);
+    expect(frames[2]).toContain("M737 197 H650 V247 H364");
+    expect(frames[3]).toContain("M737 372 H650 V319 H364");
+  });
   it("shows the non-polar piezo on separate breadboard rows with D6 and a series resistor", () => {
     const html = renderToStaticMarkup(createElement(PiezoSetupGuide));
     expect(html).toContain("ブレッドボード");
