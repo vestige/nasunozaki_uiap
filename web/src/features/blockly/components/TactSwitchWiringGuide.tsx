@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { WiringGuideLayout } from "./WiringGuideLayout";
 
 const LEFT_PINS = ["TX / 15", "RX / 16", "GND", "GND", "SDA / 3", "SCL / 4", "PC0 / 2", "PC3 / D5", "PD1 / 11", "PC5 / 7", "PC6 / 8", "PC7 / 9"];
 const steps = [
@@ -7,7 +7,6 @@ const steps = [
 '黒い線を左上から3番目のGNDと、右上の足のすぐ右の穴につなごう。',
 '青い線を左上から8番目のD5と、右下の足のすぐ右の穴につなごう。',
 'できあがり！ 黒は上のGND、青はD5。足と線がそれぞれ横に並んでいるかな？'];
-const last = steps.length - 1;
 const x = (column: number) => 76 + 36 * column + (column >= 5 ? 72 : 0);
 const y = (row: number) => 175 + 36 * row;
 const pinY = (index: number) => 127 + 35 * index;
@@ -18,45 +17,15 @@ const wires = [
 ];
 
 export function TactSwitchWiringGuide() {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      setStep(step + 1);
-      if (step + 1 === last) setPlaying(false);
-    }, 3900);
-    return () => window.clearTimeout(timer);
-  }, [step, playing]);
-
-  function go(to: number) {
-    setPlaying(false);
-    setStep(to);
-  }
-
   return (
-    <section aria-labelledby="tact-switch-wiring-title" className="mx-auto max-w-[70rem]">
-      <h3 id="tact-switch-wiring-title" className="text-2xl font-black">タクトスイッチをつなごう</h3>
-      <p role="note" className="alert alert-warning my-4 font-bold">配線する前に、USBを抜いてください。</p>
-      <div className="flex flex-wrap gap-2">
-        <button className="btn btn-outline min-h-12 text-base" disabled={!step} onClick={() => go(step - 1)}>← 前へ</button>
-        <button className="btn btn-primary min-h-12 text-base" onClick={() => go(step === last ? 0 : step + 1)}>{step === last ? "最初に戻る" : "次へ →"}</button>
-        <button className="btn btn-outline min-h-12 text-base" onClick={() => {
-          if (step === last) setStep(0);
-          setPlaying(!playing);
-        }}>{playing ? "Ⅱ 一時停止" : "▶ 自動再生"}</button>
-        <button className="btn btn-outline min-h-12 text-base" onClick={() => go(last)}>完成図を見る</button>
-      </div>
-      <p role="status" className="my-3 rounded-box bg-base-200 p-3 text-lg font-bold">{step + 1} / {steps.length}　{steps[step]}</p>
-      <div className="overflow-x-auto rounded-box bg-white">
-        <WiringDiagram step={step} />
-      </div>
-      <p className="my-3">穴の番号は図の例です。実物では足の間隔に合わせ、足と線は同じ横一列の別々の穴に挿します。</p>
-      <details className="rounded-box bg-base-200 p-3">
-        <summary className="cursor-pointer font-bold">しくみ・くわしい説明</summary>
-        <p>黒い線をGNDへ、青い線をD5へつなぎます。図の向きでは上の2本の足どうし、下の2本の足どうしがつながっています。押すと上下がつながり、D5がGNDにつながります。</p>
-      </details>
-    </section>
+    <WiringGuideLayout title="タクトスイッチをつなごう" steps={steps} diagram={WiringDiagram}
+      note="黒い線をGNDへ、青い線をD5へ。穴の番号は図の例です。実物では足の間隔に合わせ、足と線は同じ横一列の別々の穴に挿します。"
+      details={{
+        purpose: "押すとカチッと鳴って、指をはなすと元にもどるボタンだよ。ボードは、このボタンが今、押されているかどうかを読み取れるんだ。",
+        parts: "プラスチックのボタンの下に、うすい金属の板があるよ。おわんをふせたような形で、その下には、電気の通り道になる金属があるんだ。",
+        mechanism: "押すと、金属の板がペコッとへこんで、下の金属にふれるよ。これで電気の通り道がつながるんだ。指をはなすと、板がばねのようにもどって、通り道が切れるよ。",
+      }}
+    />
   );
 }
 
@@ -64,14 +33,6 @@ export function WiringDiagram({ step }: { step: number }) {
   return (
     <svg viewBox="0 0 1060 565" className="w-full min-w-[50rem] font-bold" fill={ink} textAnchor="middle" fontSize="17" role="img"
       aria-label="中央の溝をまたいでスイッチを置き、右上の足の隣から左上3番目のGNDへ、右下の足の隣から8番目のD5へ配線する">
-      <style>{`
-        @media (prefers-reduced-motion: no-preference) {
-          .tact-drop { animation: tact-drop 1s ease-out }
-          .tact-draw { stroke-dasharray: 1; animation: tact-draw 1.25s ease-in-out }
-          @keyframes tact-drop { from { transform: translateY(-115px); opacity: .2 } }
-          @keyframes tact-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-        }
-      `}</style>
       <defs><linearGradient id="tact-metal"><stop stopColor="#a4afbb"/><stop offset=".45" stopColor="#fff"/><stop offset="1" stopColor="#bac3ca"/></linearGradient>
 <radialGradient id="tact-cap" cx=".35" cy=".2"><stop stopColor="#647584"/><stop offset="1" stopColor="#172431"/></radialGradient></defs>
       <text x="274" y="31" fontSize="22">ブレッドボード</text>
@@ -95,7 +56,7 @@ export function WiringDiagram({ step }: { step: number }) {
       {wires.map(({row}) => [4,5].map(c =>
         <circle key={row+"-"+c} cx={x(c)} cy={y(row)} r="11" stroke="#ec7019" strokeWidth="5"/>
       ))}
-      {step > 0 && <g className={step === 1 ? "tact-drop" : ""}>
+      {step > 0 && <g className={step === 1 ? "wiring-drop" : ""}>
         {wires.map(({row}) => [4,5].map(c => (
           <g key={row+"-"+c} fill="url(#tact-metal)">
             <rect x={x(c)-(c===4?4:24)} y={y(row)-5} width="28" height="10" rx="3"/>
@@ -131,7 +92,7 @@ export function WiringDiagram({ step }: { step: number }) {
           <rect x="540" y={ly-18} width="163" height="36" rx="10"/>
           <text x="621" y={ly+6} fill="white">{label}</text>
           {step > 0 && <circle cx={a} cy={h} r="12" fill="white" stroke={color} strokeWidth="4"/>}
-          {step >= i+2 && <path className={step === i+2 ? "tact-draw" : ""} pathLength="1"
+          {step >= i+2 && <path className={step === i+2 ? "wiring-draw" : ""} pathLength="1"
             d={`M737 ${b} H650 V${h} H${a}`} fill="none" stroke={color} strokeWidth="9" strokeLinejoin="round" strokeLinecap="round"/>}
         </g>;
       })}

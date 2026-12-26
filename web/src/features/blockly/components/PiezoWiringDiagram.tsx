@@ -1,60 +1,53 @@
-const RIGHT_PINS = ["5V", "GND", "RESET", "3V3", "PD2 / 12", "PC4 / D6", "PA1 / 0", "PA2 / 1", "PC5 / 7", "PC7 / 9", "PC6 / D8", "PD0 / 10"];
-const COLUMNS = [590, 620, 650, 680, 710, 770, 800, 830, 860, 890];
-const ROWS = Array.from({ length: 8 }, (_, index) => 174 + index * 40);
+import { ground, RightPins, Wire } from "./RightPins";
 
-export function PiezoWiringDiagram() {
+const blue = "#0076ba";
+const connections = [{pin:2,color:ground}, {pin:6,color:blue}];
+const y = (row: number) => 101 + 46 * row;
+const x = (column: number) => 586 + 46 * column;
+
+export function PiezoWiringDiagram({step}: {step: number}) {
   return (
-    <svg viewBox="0 0 960 525" className="min-w-[52rem] w-full" role="img" aria-labelledby="piezo-illustration-title piezo-illustration-description">
-      <title id="piezo-illustration-title">ボードとブレッドボード上の圧電スピーカーの配線</title>
-      <desc id="piezo-illustration-description">USB-Cを上にしたボードを左に、ブレッドボードを右に表示。右側のD6から1キロオームの抵抗を直列に通してスピーカーの片足へ、GNDからもう片足へつなぐ。今回のスピーカーの足にプラスとマイナスの区別はない。2本の足はつながっていない別々の横一列に挿す。</desc>
-      <text x="110" y="35" className="fill-base-content text-[18px] font-black">ボード（USB-Cを上に）</text>
-      <rect x="110" y="66" width="290" height="430" rx="16" className="fill-neutral stroke-base-300" strokeWidth="2" />
-      <rect x="213" y="78" width="84" height="38" rx="9" className="fill-base-100 stroke-base-300" />
-      <text x="255" y="103" textAnchor="middle" className="fill-base-content text-[13px] font-black">USB-C</text>
-      <text x="366" y="130" textAnchor="end" className="fill-white/75 text-[13px] font-black">右側ピン列</text>
-      {RIGHT_PINS.map((pin, index) => {
-        const y = 150 + index * 28;
-        const ground = index === 1;
-        const selected = ground || index === 5;
-        return (
-          <g key={pin}>
-            <circle cx="370" cy={y} r="10" className={selected ? ground ? "fill-base-content stroke-white" : "fill-info stroke-white" : "fill-neutral-content/65 stroke-white/40"} strokeWidth="2" />
-            <rect x="405" y={y - 12} width="112" height="24" rx="6" className={selected ? ground ? "fill-base-100 stroke-base-content" : "fill-base-100 stroke-info" : "fill-base-100 stroke-base-300"} strokeWidth={selected ? 2 : 1} />
-            <text x="461" y={y + 5} textAnchor="middle" className={selected ? ground ? "fill-base-content text-[13px] font-black" : "fill-info text-[13px] font-black" : "fill-base-content text-[12px] font-bold"}>{pin}</text>
-          </g>
-        );
-      })}
-      <text x="565" y="35" className="fill-base-content text-[18px] font-black">スピーカーとブレッドボード</text>
-      <rect x="560" y="72" width="360" height="440" rx="16" className="fill-base-100 stroke-base-300" strokeWidth="2" />
-      <rect x="730" y="116" width="20" height="370" rx="8" className="fill-base-200 stroke-base-300" strokeWidth="2" />
-      <text x="740" y="106" textAnchor="middle" className="fill-base-content/70 text-[13px] font-black">中央の溝</text>
-      {ROWS.flatMap((y, row) => COLUMNS.map((x, column) => (
-        <circle key={`${row}-${column}`} cx={x} cy={y} r="7" className="fill-base-content/35 stroke-base-content/20" />
-      )))}
-      <path d="M590 174 H710 M590 254 H710" className="fill-none stroke-info/40" strokeWidth="4" strokeDasharray="4 5" />
-      <path d="M590 334 H710" className="fill-none stroke-base-content/40" strokeWidth="4" strokeDasharray="4 5" />
-      <path d="M590 174 V254" className="stroke-base-content/50" strokeWidth="4" />
-      <rect x="577" y="192" width="26" height="44" rx="7" fill="#dcc69d" className="stroke-base-content/50" strokeWidth="2" />
-      <path d="M578 201 H602" stroke="#80502a" strokeWidth="5" />
-      <path d="M578 210 H602" stroke="#17212b" strokeWidth="5" />
-      <path d="M578 219 H602" stroke="#c34d47" strokeWidth="5" />
-      <path d="M578 228 H602" stroke="#b69845" strokeWidth="3" />
-      <rect x="609" y="200" width="72" height="28" rx="6" className="fill-base-100 stroke-base-content/40" strokeWidth="2" />
-      <text x="645" y="220" textAnchor="middle" className="fill-base-content text-[15px] font-black">1kΩ</text>
-      <path d="M683 269 H710 V254 M683 319 H710 V334" className="fill-none stroke-base-content/60" strokeWidth="5" />
-      <circle cx="650" cy="294" r="48" className="fill-neutral stroke-base-content/40" strokeWidth="3" />
-      <circle cx="650" cy="294" r="10" className="fill-base-100/70" />
-      <rect x="568" y="374" width="158" height="28" rx="6" className="fill-base-100 stroke-base-content/40" strokeWidth="2" />
-      <text x="647" y="393" textAnchor="middle" className="fill-base-content text-[13px] font-black">足の向きはどちらでもOK</text>
-      <path d="M517 290 H545 V174 H620" className="fill-none stroke-info" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M517 178 H530 V334 H620" className="fill-none stroke-base-content" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Crossing wires are separate, not an electrical joint. */}
-      <path d="M522 290 Q530 276 538 290" className="fill-none stroke-base-100" strokeWidth="9" />
-      <path d="M522 290 Q530 276 538 290" className="fill-none stroke-info" strokeWidth="5" />
-      <circle cx="620" cy="174" r="9" className="fill-base-100 stroke-info" strokeWidth="3" />
-      <circle cx="620" cy="334" r="9" className="fill-base-100 stroke-base-content" strokeWidth="3" />
-      <circle cx="710" cy="254" r="9" className="fill-base-100 stroke-info" strokeWidth="3" />
-      <circle cx="710" cy="334" r="9" className="fill-base-100 stroke-base-content" strokeWidth="3" />
+    <svg viewBox="0 0 1060 565" className="w-full min-w-[50rem] font-bold" fill={ground} textAnchor="middle" fontSize="18" role="img"
+      aria-label="ブレッドボード左半分のe2とe4にスピーカー、c4とc8に1kΩの抵抗。GNDからa2、D6からa8へ配線">
+      <RightPins connections={connections}/>
+      <text x="795" y="32" fontSize="22">スピーカーとブレッドボード</text>
+      <rect x="524" y="57" width="518" height="490" rx="20" fill="#edf1f3"/>
+      <text x="680" y="91">左半分を拡大</text>
+      <rect x="814" y="106" width="40" height="420" rx="8" fill="#cbd6de"/>
+      <text x="834" y="91" fontSize="15">中央の溝 ↓</text>
+      {[2,4,8].map(r => <rect key={r} x={x(0)-18} y={y(r)-17} width="220" height="34" rx="17" fill={r===2?ground:blue} opacity=".17"/>)}
+      {Array.from("abcde",(letter,c) => (
+        <g key={letter}>
+          <text x={x(c)} y="124">{letter}</text>
+          {Array.from({length:9},(_,i) => (
+            <g key={i}>
+              {c===0 && <text x="550" y={y(i+1)-11}>{i+1}</text>}
+              <circle cx={x(c)} cy={y(i+1)} r="9" stroke="white" strokeWidth="3"/>
+            </g>
+          ))}
+        </g>
+      ))}
+      {[2,4].map(r => <circle key={r} cx={x(4)} cy={y(r)} r="12" stroke="#ec7019" strokeWidth="5"/>)}
+      {step>=1 && <g className={step===1?"wiring-drop":""}>
+        <path d={`M770 ${y(2)} H930 V${y(4)} H770`} stroke="#596979" strokeWidth="7" fill="none"/>
+        <circle cx="930" cy="239" r="66" fill="#101b24"/>
+        <circle cx="930" cy="231" r="64" fill="#304558"/>
+        <circle cx="930" cy="231" r="15" fill="#101b24"/>
+        <text x="941" y="334" fontSize="15">足の向きは</text>
+        <text x="941" y="356" fontSize="15">どちらでもOK</text>
+      </g>}
+      {step>=2 && <g className={step===2?"wiring-drop":""}>
+        <path d={`M678 ${y(4)} V${y(8)}`} stroke="#596979" strokeWidth="7"/>
+        <rect x="661" y="337" width="34" height="80" rx="8" fill="#eed3a2" stroke="#927554"/>
+        {["#80502a","#17212b","#c34d47","#b69845"].map((color,i) =>
+          <rect key={color} x="661" y={346+i*18} width="34" height="7" fill={color}/>)}
+        <rect x="707" y="354" width="90" height="40" rx="8" fill="white"/>
+        <text x="752" y="381">1kΩ</text>
+      </g>}
+      <text x="435" y="144">黒  GND</text>
+      <text x="435" y="283" fill={blue}>青  D6</text>
+      {step>=3 && <Wire {...connections[0]} bend={460} x={x(0)} y={y(2)} animate={step===3}/>}
+      {step>=4 && <Wire {...connections[1]} bend={460} x={x(0)} y={y(8)} animate={step===4}/>}
     </svg>
   );
 }
