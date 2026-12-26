@@ -19,14 +19,14 @@ export function ProjectFileActions({
     <div className="min-w-0 flex flex-col gap-2 lg:items-end">
       <div className="flex min-w-0 flex-wrap gap-2">
         <button
-          className="btn btn-outline btn-sm"
+          className="btn btn-outline min-h-12 px-4 text-base"
           onClick={onExport}
           disabled={disabled}
         >
           作品をファイル保存
         </button>
         <button
-          className="btn btn-outline btn-sm"
+          className="btn btn-outline min-h-12 px-4 text-base"
           onClick={() => inputRef.current?.click()}
           disabled={disabled}
         >

@@ -19,9 +19,9 @@ export function BlocklyToolbar({
 }: Props) {
   return (
     <div className="min-w-0">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <button
-          className="btn btn-primary font-black"
+          className="btn btn-primary min-h-12 px-5 text-base font-black"
           onClick={onRun}
           disabled={isRunning || !canRun}
         >
@@ -29,19 +29,19 @@ export function BlocklyToolbar({
           {isRunning ? "実行中…" : `▶ ${runLabel}`}
         </button>
         <button
-          className="btn btn-outline font-black"
+          className="btn btn-outline min-h-12 px-5 text-base font-black"
           onClick={onStop}
           disabled={!isRunning}
         >
           ■ とめる
         </button>
         <label
-          className="flex h-11 cursor-pointer items-center gap-2 rounded-box px-2"
+          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-box px-2 text-base"
           title="実行中のブロックを順番に光らせます"
         >
           <input
             type="checkbox"
-            className="toggle toggle-primary toggle-sm"
+            className="toggle toggle-primary toggle-lg"
             checked={stepDisplay}
             disabled={isRunning}
             onChange={(event) => onStepDisplayChange(event.target.checked)}

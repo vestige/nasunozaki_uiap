@@ -18,21 +18,21 @@ export function ExecutionTargetSelector({
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">実行する場所</legend>
-      <label className="flex h-11 items-center gap-2">
-        <span className={`flex items-center gap-1.5 text-sm font-black ${target === "simulator" ? "text-primary" : "text-base-content/50"}`}>
+      <label className="flex min-h-12 items-center gap-3">
+        <span className={`flex items-center gap-2 text-base font-black ${target === "simulator" ? "text-primary" : "text-base-content/50"}`}>
           <ScreenIcon />
           <span>画面</span>
         </span>
         <input
           aria-label="画面とボードの実行先を切り替える"
           checked={target === "uiapduino"}
-          className="toggle toggle-primary"
+          className="toggle toggle-primary toggle-lg"
           disabled={disabled || (!runtimeConnected && target === "simulator")}
           onChange={(event) => onChange(event.target.checked ? "uiapduino" : "simulator")}
           title={runtimeConnected ? "実行先を切り替える" : "ボードでためすには、先にボードをつないでください"}
           type="checkbox"
         />
-        <span className={`flex items-center gap-1.5 text-sm font-black ${target === "uiapduino" ? "text-primary" : "text-base-content/50"} ${runtimeConnected ? "" : "opacity-40"}`}>
+        <span className={`flex items-center gap-2 text-base font-black ${target === "uiapduino" ? "text-primary" : "text-base-content/50"} ${runtimeConnected ? "" : "opacity-40"}`}>
           <BoardIcon />
           <span>ボード</span>
         </span>
