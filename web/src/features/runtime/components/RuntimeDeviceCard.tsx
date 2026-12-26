@@ -27,15 +27,15 @@ export function RuntimeDeviceCard() {
           <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1">
               <div className="badge badge-info font-bold">ふだんの接続</div>
-              <h2 className="mt-2 text-2xl font-black">
+              <h2 className="mt-2 text-3xl font-black">
                 ボードにつなぐ
               </h2>
-              <p className="mt-2 text-sm leading-6 text-base-content/65">
+              <p className="mt-2 text-base leading-7 text-base-content/65">
                 ボタンを押さずにUSBでつなぎ、「ボードに接続」を押して「UIAPduino WebHID」をえらんでください。パソコンのChromeまたはEdgeで使えます。
               </p>
             </div>
             <button
-              className="btn btn-primary w-full font-black sm:w-auto lg:shrink-0"
+              className="btn btn-primary min-h-12 w-full px-6 text-base font-black sm:w-auto lg:shrink-0"
               disabled={diagnostics.connect.isPending}
               onClick={() => diagnostics.connect.mutate()}
             >

@@ -91,7 +91,7 @@ export function StandaloneProgramInstall({ program, getCurrentProgram, device, d
       <button
         type="button"
         aria-label={busy ? "作品をボードに書き込み中" : "作品をボードに書き込む"}
-        className="btn btn-secondary btn-sm font-black shadow-md"
+        className="btn btn-secondary min-h-12 px-4 text-base font-black shadow-md"
         disabled={disabled || busy || program.length === 0}
         onClick={install}
       >
